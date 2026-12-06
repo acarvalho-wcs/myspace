@@ -1,6 +1,6 @@
 # MySpace — Personal Intelligence
 
-Protótipo v0.1. GitHub Pages estático, sem serviços pagos obrigatórios. Dados fictícios em modo demonstração, sem gravação.
+Protótipo v0.1. GitHub Pages estático, sem serviços pagos obrigatórios. Catálogos públicos de oportunidades identificadas em fontes externas, com ressalvas de validação. Categorias sem registros permanecem vazias; a edição privada exige autenticação.
 
 ## Publicação
 Settings > Pages > Build and deployment > Deploy from a branch > main > /(root) > Save. URL prevista: https://acarvalho-wcs.github.io/myspace/
