@@ -5,3 +5,5 @@
 
 /* Link actions share the primary button palette. */
 .link-button,.link-button:link,.link-button:visited,.sources .link-button,#bidMap .link-button{background:#8abfff;color:#10223a;border-color:transparent;text-decoration:none!important}.link-button:hover,.sources .link-button:hover,#bidMap .link-button:hover{background:#a2cdff;color:#10223a;text-decoration:none!important}
+
+.remove-record{margin:3px 2px;padding:9px 12px;color:#ffc2c2;background:#472b34;border:1px solid #754451;border-radius:8px;white-space:nowrap}#bidMap .remove-record{background:#fce8e8;color:#9f2935;border-color:#e9b6bb;margin-left:6px}
