@@ -3,8 +3,8 @@ import {careerCatalog} from './career-data.js';
 import {bidsCatalog} from './bids-data.js';
 import {consultingCatalog} from './consulting-data.js';
 import {renderBidMap,destroyBidMap} from './bids-map.js?v=20261206-3';
-import {baseCategories,extraPages,widgets,themes,loadPrefs,savePrefs,applyPrefs,settingsHtml,normalize} from './preferences.js';
-import {renderDashboardMap,destroyDashboardMap} from './dashboard-map.js?v=20261206-7';
+import {baseCategories,extraPages,widgets,themes,mapStyles,mapModes,loadPrefs,savePrefs,applyPrefs,settingsHtml,normalize} from './preferences.js?v=20261206-8';
+import {renderDashboardMap,destroyDashboardMap} from './dashboard-map.js?v=20261206-8';
 import {georeference,geoLabels} from './georeference.js';
 let prefs=loadPrefs();applyPrefs(prefs);
 const catalog=[...careerCatalog,...bidsCatalog,...consultingCatalog];
@@ -60,19 +60,27 @@ function updatePreferences(next,refresh=true){
 function dashboardRows(){return visibleRows().filter(r=>!prefs.dashboard.category||r.category===prefs.dashboard.category)}
 function customDashboard(){
  const d=prefs.dashboard,rr=dashboardRows(),counts=visibleCats().map(c=>[c,rr.filter(r=>r.category===c).length]),max=Math.max(1,...counts.map(x=>x[1]));
+ const selectOptions=(obj,value)=>Object.entries(obj).map(([k,v])=>'<option value="'+esc(k)+'"'+(k===String(value)?' selected':'')+'>'+esc(v)+'</option>').join('');
  const options=visibleCats().map(c=>'<option'+(d.category===c?' selected':'')+'>'+esc(c)+'</option>').join('');
+ const stats='<div class="map-indicators">'+metric('Oportunidades',rr.length,'Visíveis')+metric('Georreferenciadas',rr.filter(r=>georeference(r).length).length,'Mapeáveis')+metric('Com prazo',rr.filter(r=>r.deadline).length,'Registradas')+metric('Priorizadas',rr.filter(r=>r.stage==='Priorizada').length,'Pipeline')+'</div>';
+ const compactList=list=>list.length?list.map(r=>'<button type="button" class="dash-record" data-edit="'+esc(r.id)+'"><strong>'+esc(r.title)+'</strong><small>'+esc(r.org)+' · '+esc(r.deadline||'Sem prazo')+'</small></button>').join(''):'<p class="pref-note">Nenhuma oportunidade neste filtro.</p>';
  const content={
- map:'<div class="custom-map-head"><h2>Mapa de oportunidades</h2><button type="button" class="secondary" id="customMapReset">Enquadrar</button></div><p id="customMapStatus" class="pref-note" aria-live="polite">Carregando mapa…</p><div id="customMap" style="height:'+d.mapHeight+'px" aria-label="Mapa interativo de oportunidades"></div>',
- metrics:'<h2>Indicadores</h2><div class="custom-metrics">'+metric('Oportunidades',rr.length,'Visíveis')+metric('Com prazo',rr.filter(r=>r.deadline).length,'Registradas')+metric('Priorizadas',rr.filter(r=>r.stage==='Priorizada').length,'Pipeline')+metric('Em negociação',rr.filter(r=>r.stage==='Negociação').length,'Pipeline')+'</div>',
- categories:'<h2>Oportunidades por categoria</h2>'+counts.map(([c,n])=>'<div class="barlabel"><span>'+esc(c)+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+100*n/max+'%"></i></div>').join(''),
+ categories:'<h2>Oportunidades por categoria</h2>'+counts.map(([c,n])=>'<button type="button" class="dash-category" data-dash-category="'+esc(c)+'"><span>'+esc(c)+'</span><b>'+n+'</b><i><em style="width:'+100*n/max+'%"></em></i></button>').join(''),
  pipeline:'<h2>Pipeline</h2>'+stages.map(c=>{const n=rr.filter(r=>r.stage===c).length;return '<div class="barlabel"><span>'+esc(c)+'</span><b>'+n+'</b></div><div class="bar"><i style="width:'+100*n/Math.max(1,rr.length)+'%"></i></div>'}).join(''),
- deadlines:'<h2>Próximos prazos</h2>'+table(rr.filter(r=>r.deadline&&r.deadline>=agendaToday()).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,8)),
- priority:'<h2>Prioridades</h2>'+table(rr.filter(r=>r.score!=null||r.stage==='Priorizada').sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,8))
+ deadlines:'<h2>Próximos prazos</h2>'+compactList(rr.filter(r=>r.deadline&&r.deadline>=agendaToday()).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,8)),
+ priority:'<h2>Prioridades</h2>'+compactList(rr.filter(r=>r.score!=null||r.stage==='Priorizada').sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,8))
  };
- return heading(d.title,'Seu espaço de análise personalizado.',false)+'<div class="dashboard-toolbar"><label>Categoria<select id="dashboardCategory"><option value="">Todas as categorias</option>'+options+'</select></label><button type="button" class="secondary" data-settings-action="configure">Personalizar dashboard</button></div><div class="custom-dashboard '+d.layout+'">'+d.widgets.filter(k=>!d.off.includes(k)).map(k=>'<section class="panel dashboard-widget widget-'+k+'">'+content[k]+'</section>').join('')+'</div>'+(d.widgets.every(k=>d.off.includes(k))?'<div class="panel">Nenhum componente ativo. Ative componentes nas Configurações.</div>':'');
+ const active=d.widgets.filter(k=>!d.off.includes(k)),mapOn=active.includes('map'),statsOn=active.includes('metrics');
+ const mapBlock=mapOn?'<div class="dashboard-map-column"><div class="map-controls"><label>Estilo<select data-map-pref="mapStyle">'+selectOptions(mapStyles,d.mapStyle)+'</select></label><label>Modo<select data-map-pref="mapMode">'+selectOptions(mapModes,d.mapMode)+'</select></label><button class="secondary" type="button" data-map-toggle="monochrome" aria-pressed="'+d.monochrome+'">P&B '+(d.monochrome?'ON':'OFF')+'</button><button class="secondary" type="button" data-map-toggle="spin" aria-pressed="'+d.spin+'"'+(d.mapMode!=='globe'?' disabled':'')+'>Girar '+(d.spin?'ON':'OFF')+'</button><button class="secondary" type="button" id="customMapReset">Enquadrar</button></div><div class="map-stage" id="mapStage" style="--map-height:'+d.mapHeight+'px"><div id="customMap" aria-label="Mapa interativo de oportunidades"></div>'+(statsOn?stats:'')+'</div><p id="customMapStatus" class="pref-note map-status" aria-live="polite">Carregando mapa…</p></div>':'';
+ const sidebar=active.filter(k=>k!=='map'&&k!=='metrics').map(k=>'<section class="dash-side-section">'+content[k]+'</section>').join('');
+ return heading(d.title,'',false)+'<div class="dashboard-toolbar"><label>Categoria<select id="dashboardCategory"><option value="">Todas as categorias</option>'+options+'</select></label><button type="button" class="secondary" data-settings-action="configure">Personalizar dashboard</button></div><div class="integrated-dashboard '+d.layout+(!mapOn?' no-map':'')+(!sidebar?' no-sidebar':'')+'">'+mapBlock+(!mapOn&&statsOn?'<div class="dashboard-standalone-stats">'+stats+'</div>':'')+(sidebar?'<div class="dashboard-side">'+sidebar+'</div>':'')+'</div>'+(active.length===0?'<div class="panel">Nenhum componente ativo. Ative componentes nas Configurações.</div>':'');
 }
-function mountCustomDashboard(){if($('dashboardCategory'))$('dashboardCategory').onchange=e=>updatePreferences({...prefs,dashboard:{...prefs.dashboard,category:e.target.value}});if($('customMap'))renderDashboardMap(dashboardRows(),prefs.dashboard,openEditor)}
+function mountCustomDashboard(){
+ if($('dashboardCategory'))$('dashboardCategory').onchange=e=>updatePreferences({...prefs,dashboard:{...prefs.dashboard,category:e.target.value}});
+ if($('customMap'))renderDashboardMap(dashboardRows(),prefs.dashboard,openEditor)
+}
 function handleSettingsClick(e){
+ const toggle=e.target.closest('[data-map-toggle]'),category=e.target.closest('[data-dash-category]');if(toggle){const k=toggle.dataset.mapToggle;updatePreferences({...prefs,dashboard:{...prefs.dashboard,[k]:!prefs.dashboard[k]}});return true}if(category){const k=category.dataset.dashCategory;updatePreferences({...prefs,dashboard:{...prefs.dashboard,category:prefs.dashboard.category===k?'':k}});return true}
  const theme=e.target.closest('[data-theme]'),move=e.target.closest('[data-move-widget]'),action=e.target.closest('[data-settings-action]');
  if(theme){const k=theme.dataset.theme;if(themes[k])updatePreferences({...prefs,theme:k,colors:{...themes[k]}});return true}
  if(move){const order=[...prefs.dashboard.widgets],i=order.indexOf(move.dataset.moveWidget),j=i+Number(move.dataset.dir);if(i>=0&&j>=0&&j<order.length){[order[i],order[j]]=[order[j],order[i]];updatePreferences({...prefs,dashboard:{...prefs.dashboard,widgets:order}})}return true}
@@ -85,8 +93,8 @@ function handleSettingsClick(e){
  return true
 }
 $('view').addEventListener('change',e=>{
- const t=e.target;if(page!=='Configurações')return;
- if(t.dataset.pref){const k=t.dataset.pref;if(['title','layout','mapStyle','mapMode','mapHeight'].includes(k))updatePreferences({...prefs,dashboard:{...prefs.dashboard,[k]:t.value}});else updatePreferences({...prefs,[k]:t.value});return}
+ const t=e.target;if(page==='Meu dashboard'&&t.dataset.mapPref){updatePreferences({...prefs,dashboard:{...prefs.dashboard,[t.dataset.mapPref]:t.value}});return}if(page!=='Configurações')return;
+ if(t.dataset.pref){const k=t.dataset.pref;if(['title','layout','mapStyle','mapMode','mapHeight','spin','monochrome','maptilerKey'].includes(k))updatePreferences({...prefs,dashboard:{...prefs.dashboard,[k]:['spin','monochrome'].includes(k)?t.value==='true':t.value}});else updatePreferences({...prefs,[k]:t.value});return}
  if(t.dataset.color){updatePreferences({...prefs,colors:{...prefs.colors,[t.dataset.color]:t.value}});return}
  if(t.dataset.module){const k=t.dataset.module,disabled=t.checked?prefs.disabled.filter(x=>x!==k):[...prefs.disabled,k];const dashboard={...prefs.dashboard};if(disabled.includes(dashboard.category))dashboard.category='';updatePreferences({...prefs,disabled,dashboard});return}
  if(t.dataset.widget){const k=t.dataset.widget,off=t.checked?prefs.dashboard.off.filter(x=>x!==k):[...prefs.dashboard.off,k];updatePreferences({...prefs,dashboard:{...prefs.dashboard,off}})}
