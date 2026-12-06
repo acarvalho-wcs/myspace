@@ -4,7 +4,8 @@ import {bidsCatalog} from './bids-data.js';
 import {consultingCatalog} from './consulting-data.js';
 import {renderBidMap,destroyBidMap} from './bids-map.js?v=20261206-3';
 import {baseCategories,extraPages,widgets,themes,loadPrefs,savePrefs,applyPrefs,settingsHtml,normalize} from './preferences.js';
-import {renderDashboardMap,destroyDashboardMap} from './dashboard-map.js';
+import {renderDashboardMap,destroyDashboardMap} from './dashboard-map.js?v=20261206-7';
+import {georeference,geoLabels} from './georeference.js';
 let prefs=loadPrefs();applyPrefs(prefs);
 const catalog=[...careerCatalog,...bidsCatalog,...consultingCatalog];
 const scoreLabel=r=>r.score==null?'—':String(r.score)+'%';
@@ -19,7 +20,7 @@ const localKey='myspace.opportunities.local.v1';
 const localMode=!configured;
 function localRecords(){if(!localMode)return [];try{const raw=JSON.parse(localStorage.getItem(localKey)||'[]');return Array.isArray(raw)?raw.filter(r=>r&&typeof r.id==='string'):[]}catch(e){return []}}
 const initialRows=()=>mergeCatalog(localRecords());
-let page='Visão geral',rows=initialRows(),user=null,api=null,db=null,auth=null,editing=null,ready=false,unsubscribe=null;
+let page=prefs.disabled.includes('Meu dashboard')?'Visão geral':'Meu dashboard',rows=initialRows(),user=null,api=null,db=null,auth=null,editing=null,ready=false,unsubscribe=null;
 const canEdit=()=>Boolean(user||localMode);
 let cloudRecords=[];
 const hiddenRecords=()=> (localMode?localRecords():user?cloudRecords:[]).filter(r=>r.hidden);
@@ -99,6 +100,7 @@ function openEditor(id){
  f.elements.stage.innerHTML=stages.map(c=>'<option>'+c+'</option>').join('');
  if(cats.includes(page))f.elements.category.value=page;
  if(editing)for(const k of Object.keys(editing))if(f.elements.namedItem(k))f.elements.namedItem(k).value=editing[k]??'';
+ const geo=georeference(editing||{});$('geoDetails').textContent=geo.length?geo.map(p=>(geoLabels[p.kind]||p.kind)+': '+p.name+' ('+Number(p.lat).toFixed(4)+', '+Number(p.lng).toFixed(4)+')').join(' · '):'Localização pendente. Informe coordenadas ou uma localidade reconhecida.';
  const updateLinks=()=>{$('recordLinks').innerHTML=sourceButtons({...editing,url:f.elements.url.value,notes:f.elements.notes.value})||'<small>Nenhum link informado.</small>'};
  f.elements.url.oninput=updateLinks;f.elements.notes.oninput=updateLinks;updateLinks();
  $('formTitle').textContent=editing?(canEdit()?'Editar oportunidade':'Detalhes da oportunidade'):'Nova oportunidade';
@@ -114,7 +116,7 @@ $('view').onclick=e=>{if(handleSettingsClick(e))return;const nav=e.target.closes
 $('menu').onclick=()=>$('sidebar').classList.toggle('open');$('closeEditor').onclick=()=>$('editor').close();$('closeLogin').onclick=()=>$('login').close();
 $('authButton').onclick=async()=>{if(localMode)return;if(user){await api.signOut(auth);return}$('loginInfo').textContent=ready?'Entre com a conta autorizada.':'Autenticação indisponível até configurar o Firebase.';$('loginFields').style.display=ready?'grid':'none';$('loginError').textContent='';$('login').showModal()};
 $('loginForm').onsubmit=async e=>{e.preventDefault();if(!ready)return;try{await api.signInWithEmailAndPassword(auth,e.target.elements.email.value,e.target.elements.password.value);e.target.reset();$('login').close()}catch(err){$('loginError').textContent='Não foi possível entrar. Verifique as credenciais.'}};
-$('opForm').onsubmit=async e=>{e.preventDefault();if(!canEdit())return;const data={...(editing||{}),...Object.fromEntries(new FormData(e.target))};delete data.id;data.score=data.score===''?null:Number(data.score);data.value=data.value===''?null:Number(data.value);if(data.url&&!/^https?:\/\//i.test(data.url)){alert('Use um link HTTP ou HTTPS.');return}try{if(localMode){const id=editing?.id||('local-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));saveLocal([...localRecords().filter(r=>r.id!==id),{...data,id}]);$('editor').close();render();$('notice').textContent='Alterações salvas neste navegador. Não sincronizadas.'}else{const col=api.collection(db,'users',user.uid,'opportunities');if(editing)await api.setDoc(api.doc(col,editing.id),data);else await api.addDoc(col,data);$('editor').close()}}catch(err){alert(localMode?'Não foi possível gravar neste navegador. Verifique se o armazenamento local está disponível.':'Não foi possível salvar. Verifique as regras do Firestore.')}};
+$('opForm').onsubmit=async e=>{e.preventDefault();if(!canEdit())return;const data={...(editing||{}),...Object.fromEntries(new FormData(e.target))};delete data.id;const lat=data.lat,lng=data.lng;if((lat!==''||lng!=='')&&(lat===''||lng===''||!Number.isFinite(Number(lat))||!Number.isFinite(Number(lng))||Math.abs(Number(lat))>90||Math.abs(Number(lng))>180)){alert('Informe latitude e longitude válidas, ou deixe ambas vazias.');return}if(lat!==''&&lng!==''){data.lat=Number(lat);data.lng=Number(lng);data.geoKind='manual';data.geoSource='Coordenadas informadas no cadastro';data.geoName=data.location;delete data.geoPoints}else{delete data.lat;delete data.lng;delete data.geoPoints;delete data.geoKind;delete data.geoSource;delete data.geoName}data.score=data.score===''?null:Number(data.score);data.value=data.value===''?null:Number(data.value);if(data.url&&!/^https?:\/\//i.test(data.url)){alert('Use um link HTTP ou HTTPS.');return}try{if(localMode){const id=editing?.id||('local-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));saveLocal([...localRecords().filter(r=>r.id!==id),{...data,id}]);$('editor').close();render();$('notice').textContent='Alterações salvas neste navegador. Não sincronizadas.'}else{const col=api.collection(db,'users',user.uid,'opportunities');if(editing)await api.setDoc(api.doc(col,editing.id),data);else await api.addDoc(col,data);$('editor').close()}}catch(err){alert(localMode?'Não foi possível gravar neste navegador. Verifique se o armazenamento local está disponível.':'Não foi possível salvar. Verifique as regras do Firestore.')}};
 async function changeVisibility(r,hidden){
  if(!canEdit()||!r)return;
  const data={...r,hidden};delete data.id;
