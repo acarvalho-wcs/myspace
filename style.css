@@ -53,3 +53,6 @@ body{background:var(--bg);color:var(--text)}aside,header{background:var(--side)}
 @media(max-width:1000px) and (min-width:651px){.brand .orbita-mark{width:37px;height:37px;flex-basis:37px}.brand .brand-wordmark strong{font-size:24px}.brand .brand-wordmark small{font-size:7px;letter-spacing:.3px}.brand-concept{font-size:10px}}
 
 .news-pref{margin-bottom:16px}.news-pref textarea{resize:vertical}.news-feed .filters{align-items:center}.news-record{padding:17px 0;border-bottom:1px solid var(--line)}.news-record:last-child{border-bottom:0}.news-record h3{font-size:18px;margin:8px 0}.news-record p{margin:8px 0;white-space:pre-wrap}.news-meta,.news-record>small{font-size:12px;color:var(--muted)}.news-feed .pref-check{white-space:nowrap}.news-feed .pref-check input{min-width:17px}
+
+/* Responsible organization displayed in each geographic record card. */
+.map-entry{border-top:1px solid #d8e0e7;padding:9px 0;display:grid;gap:4px}.map-employer{display:block;font-size:12px;line-height:1.45;font-weight:700;overflow-wrap:anywhere;margin:3px 0;color:#164c8d}.map-entry .map-record{margin:0;width:100%}.map-entry small{margin:2px 0}.dashboard-map-popup .map-employer,#bidMap .bid-map-item .map-employer{color:#164c8d}
