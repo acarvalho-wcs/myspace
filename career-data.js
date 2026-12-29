@@ -362,5 +362,39 @@ export const careerCatalog = [
     "stage": "Identificada",
     "score": null,
     "value": null
+  },
+  {
+    "id": "car-iucn-7782",
+    "title": "Data and Platform Manager – Red List of Ecosystems",
+    "org": "IUCN",
+    "location": "Colombo, Sri Lanka — escritório nacional; remoto não informado",
+    "deadline": "2027-01-06",
+    "url": "https://hrms.iucn.org/iresy/index.cfm?event=vac.show&lang=en&vacId=11874",
+    "notes": "Responsabilidade pela estratégia, governança de dados, entregas com desenvolvedores externos, operação e qualidade de soluções de IA na plataforma global Red List of Ecosystems (SERIS). Exige experiência com coordenação de plataformas, governança, automação/IA, requisitos técnicos, equipes multidisciplinares, infraestrutura em nuvem e Agile; requisito essencial de gestão de releases de plataforma entregue por equipe externa, homologação e escalonamento de incidentes. GIS e conservação são desejáveis. P2, tempo integral, contrato de até 24 meses renovável, início previsto 15/02/2027. Prazo até 19h de Manaus na data indicada (meia-noite suíça). Remuneração, visto, elegibilidade de não residentes e modalidade remota não informados. Outra publicação do mesmo cargo: 7784 (Nova Délhi); não confirmada a quantidade de contratações ou se as bases são alternativas. Consulta: 29/12/2026. Sem avaliação de elegibilidade individual.",
+    "sector": "Tecnologia e gestão de dados de conservação",
+    "verification": "oficial",
+    "source": "https://hrms.iucn.org/iresy/index.cfm?event=vac.show&lang=en&vacId=11874",
+    "verifiedAt": "2026-12-29",
+    "category": "Carreira",
+    "stage": "Identificada",
+    "score": null,
+    "value": null
+  },
+  {
+    "id": "car-iucn-7784",
+    "title": "Data and Platform Manager – Red List of Ecosystems",
+    "org": "IUCN",
+    "location": "Nova Délhi, Índia — escritório nacional; remoto não informado",
+    "deadline": "2027-01-08",
+    "url": "https://hrms.iucn.org/iresy/index.cfm?event=vac.show&lang=en&vacId=11876",
+    "notes": "Responsabilidade pela estratégia, governança de dados, entregas com desenvolvedores externos, operação e qualidade de soluções de IA na plataforma global Red List of Ecosystems (SERIS). Exige experiência com coordenação de plataformas, governança, automação/IA, requisitos técnicos, equipes multidisciplinares, infraestrutura em nuvem e Agile; requisito essencial de gestão de releases de plataforma entregue por equipe externa, homologação e escalonamento de incidentes. GIS e conservação são desejáveis. P2, tempo integral, contrato de até 24 meses renovável, início previsto 15/02/2027. Prazo até 19h de Manaus na data indicada (meia-noite suíça). Remuneração, visto, elegibilidade de não residentes e modalidade remota não informados. Outra publicação do mesmo cargo: 7782 (Colombo); não confirmada a quantidade de contratações ou se as bases são alternativas. Consulta: 29/12/2026. Sem avaliação de elegibilidade individual.",
+    "sector": "Tecnologia e gestão de dados de conservação",
+    "verification": "oficial",
+    "source": "https://hrms.iucn.org/iresy/index.cfm?event=vac.show&lang=en&vacId=11876",
+    "verifiedAt": "2026-12-29",
+    "category": "Carreira",
+    "stage": "Identificada",
+    "score": null,
+    "value": null
   }
 ];
